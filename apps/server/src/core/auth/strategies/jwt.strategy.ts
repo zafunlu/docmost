@@ -10,6 +10,7 @@ import { SessionActivityService } from '../../session/session-activity.service';
 import { FastifyRequest } from 'fastify';
 import { extractBearerTokenFromHeader, isUserDisabled } from '../../../common/helpers';
 import { ModuleRef } from '@nestjs/core';
+import { ApiKeyService as OssApiKeyService } from '../../api-key/services/api-key.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
@@ -97,6 +98,16 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       return ApiKeyService.validateApiKey(payload);
     }
 
-    throw new UnauthorizedException('Enterprise API Key module missing');
+    // Fall back to the open-source ApiKeyService when the enterprise module is
+    // not bundled. Resolved lazily via moduleRef to avoid a hard import cycle
+    // between auth and the api-key module.
+    try {
+      const ossApiKeyService = this.moduleRef.get(OssApiKeyService, {
+        strict: false,
+      });
+      return ossApiKeyService.validateApiKey(payload);
+    } catch {
+      throw new UnauthorizedException('API Key module not available');
+    }
   }
 }
