@@ -2,6 +2,7 @@ import { McpToolRegistrar } from './tool.types';
 import { registerSearchPagesTool } from './search-pages.tool';
 import { registerGetPageTool } from './get-page.tool';
 import { registerCreatePageTool } from './create-page.tool';
+import { registerUpdatePageTool } from './update-page.tool';
 import { registerListSpacesTool } from './list-spaces.tool';
 
 /**
@@ -12,6 +13,7 @@ export const MCP_TOOLS: McpToolRegistrar[] = [
   registerSearchPagesTool,
   registerGetPageTool,
   registerCreatePageTool,
+  registerUpdatePageTool,
   registerListSpacesTool,
 ];
 
